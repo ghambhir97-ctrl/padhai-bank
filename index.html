@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F5F6FB">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <title>Padhai Bank</title>
 <style>
 :root{
@@ -138,8 +144,8 @@ const BYID=new Map(ALL.map(x=>[x.id,x]));
 /* ---------- state ---------- */
 const ST={view:'home',subj:null,topic:-1,q:'',shown:30,openAll:false,open:new Set(),saved:new Set(),revise:new Set(),sseg:'saved',qs:{subj:null,pool:'all',n:10},quiz:null};
 const store={
-  async load(){try{const r=await window.storage.get('pb:v1');const d=JSON.parse(r.value);ST.saved=new Set(d.saved||[]);ST.revise=new Set(d.revise||[])}catch(e){}},
-  async save(){try{await window.storage.set('pb:v1',JSON.stringify({saved:[...ST.saved],revise:[...ST.revise]}))}catch(e){}}
+  async load(){try{const raw=localStorage.getItem('pb:v1');if(!raw)return;const d=JSON.parse(raw);ST.saved=new Set(d.saved||[]);ST.revise=new Set(d.revise||[])}catch(e){}},
+  async save(){try{localStorage.setItem('pb:v1',JSON.stringify({saved:[...ST.saved],revise:[...ST.revise]}))}catch(e){}}
 };
 
 /* ---------- search ---------- */
@@ -318,6 +324,7 @@ document.addEventListener('input',e=>{
 
 go('home');
 store.load().then(()=>{renderTop();if(ST.view==='saved'||ST.view==='quiz'||ST.view==='home'&&!ST.q)renderBody()});
+if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {})); }
 </script>
 </body>
 </html>
